@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="Tax Literacy Educational Simulator — Swiss Modernism design with accessible, interactive learning for common U.S. tax forms. No data collected or stored." />
+  <title>Tax Literacy Educational Simulator</title>
+  <style>
+    :root{
+      --royal-blue:#0B3D91; /* Royal blue hero */
+      --white:#ffffff;
+      --light-gray:#F2F2F2;
+      --charcoal:#333333;
+    }
+
+    /* Typography: Helvetica/Univers system fallbacks */
+    html,body{height:100%;}
+    body{
+      margin:0; padding:0;
+      font-family:-apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, "Univers", "Nimbus Sans", "Liberation Sans", sans-serif;
+      color:var(--charcoal);
+      background:var(--white);
+      line-height:1.5;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    h1,h2,h3{font-weight:700; letter-spacing:0.02em; margin:0 0 0.25rem 0;}
+    h4,h5,h6{font-weight:600; margin:0 0 0.25rem 0;}
+    p{margin:0 0 0.75rem 0;}
+    small{color:#555;}
+
+    /* Swiss Modernism grid: 12-column responsive system */
+    .container{width:100%; max-width:1200px; margin:0 auto; padding:0 16px;}
+    .grid-12{display:grid; grid-template-columns:repeat(12, 1fr); grid-auto-rows:auto; gap:16px;}
+    .span-12{grid-column:span 12;}
+    .span-8{grid-column:span 8;}
+    .span-6{grid-column:span 6;}
+    .span-4{grid-column:span 4;}
+    .span-3{grid-column:span 3;}
+    .span-2{grid-column:span 2;}
+
+    @media (max-width: 960px){
+      .grid-12{grid-template-columns:repeat(8, 1fr);} .span-8{grid-column:span 8;} .span-6{grid-column:span 8;} .span-4{grid-column:span 4;} .span-3{grid-column:span 4;} .span-2{grid-column:span 4;}
+    }
+    @media (max-width: 640px){
+      .grid-12{grid-template-columns:repeat(4, 1fr);} .span-12,.span-8,.span-6,.span-4,.span-3,.span-2{grid-column:span 4;}
+    }
+
+    /* Utility */
+    .muted{color:var(--mid-gray);} .caps{letter-spacing:0.08em; text-transform:uppercase; font-size:0.85rem;}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size:0.95em;}
+    .tag{display:inline-block; padding:2px 8px; border:1px solid #ddd; border-radius:3px; font-size:0.8rem;}
+    .box{border:1px solid #e5e5e5; background:var(--white);} .elevate{box-shadow:0 2px 8px rgba(0,0,0,0.06);} .round{border-radius:8px;} .pad-s{padding:8px;} .pad-m{padding:16px;} .pad-l{padding:24px;} .pad-xl{padding:32px;}
+    .mb-0{margin-bottom:0;} .mb-s{margin-bottom:8px;} .mb-m{margin-bottom:16px;} .mb-l{margin-bottom:24px;} .mb-xl{margin-bottom:32px;}
+    .mt-s{margin-top:8px;}
+    .center{text-align:center;}
+
+    .sr-only{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); border:0;}
+
+    /* Focus visibility */
+    :focus{outline:none;}
+    .focus-ring:focus, button:focus, summary:focus, [tabindex="0"]:focus, a:focus{outline:3px solid var(--focus); outline-offset:2px; border-radius:3px;}
+
+    /* Header (hero) */
+    header.hero{
+      background:var(--royal-blue);
+      color:var(--white);
+      padding:48px 0 24px 0;
+      border-bottom:8px solid var(--charcoal);
+    }
+    .brand{display:flex; align-items:center; gap:12px;}
+    .brand-mark{width:28px; height:28px; background:var(--white); color:var(--royal-blue); display:grid; place-items:center; font-weight:800; border-radius:2px;}
+    .mode-toggle{display:flex; align-items:center; gap:12px; justify-content:flex-end;}
+    .toggle{
+      display:inline-flex; border:1px solid rgba(255,255,255,0.6); border-radius:999px; overflow:hidden;
+    }
+    .toggle button{
+      background:transparent; color:#fff; border:0; padding:8px 14px; cursor:pointer; font-weight:600;
+    }
+    .toggle button[aria-pressed="true"]{background:#fff; color:var(--royal-blue);}    
+
+    .global-disclaimer{font-size:0.9rem; opacity:0.95; border-top:1px solid rgba(255,255,255,0.3); margin-top:16px; padding-top:12px;}
+
+    /* Navigation chips */
+    .nav-chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+    .nav-chips a{color:#fff; border:1px solid rgba(255,255,255,0.6); padding:6px 10px; text-decoration:none; border-radius:4px; font-weight:600;}
+    .nav-chips a:hover{background:#fff; color:var(--royal-blue);}  
+
+    /* Non-representation banner */
+    .non-rep-banner{position:sticky; top:0; z-index:10; background:#111; color:#fff; padding:8px 0; border-bottom:2px solid #ffcc00;}
+    .non-rep-banner strong{color:#ffcc00;}
+
+    /* Section shells */
+    section{padding:32px 0;}
+    section.alt{background:var(--light-gray);}    
+
+    /* Module Cards */
+    .module{background:var(--white); border:1px solid #e5e5e5; border-left:6px solid var(--royal-blue);}
+    .module header{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; border-bottom:1px solid #eee;}
+    .module .pre-disclaimer{background:#fff9e6; border:1px dashed #e0c367; padding:8px 12px; border-radius:6px; font-size:0.92rem;}
+
+    /* Progressive disclosure */
+    details.disclosure{border:1px solid #e5e5e5; border-radius:6px; padding:8px 12px; background:#fafafa;}
+    details.disclosure summary{cursor:pointer; font-weight:700; list-style:none;}
+    details.disclosure[open]{background:#fff;}
+    details.disclosure summary::-webkit-details-marker{display:none;}
+
+    /* Tooltips (hover and keyboard focus) */
+    .has-tooltip{position:relative; display:inline-flex; align-items:center; gap:6px;}
+    .tooltip{position:absolute; left:50%; transform:translateX(-50%); bottom:calc(100% + 8px); min-width:220px; max-width:320px; background:#111; color:#fff; padding:10px 12px; border-radius:6px; font-size:0.9rem; line-height:1.35; box-shadow:0 2px 8px rgba(0,0,0,0.2); opacity:0; visibility:hidden; transition:opacity .18s ease, transform .18s ease;}
+    .tooltip::after{content:""; position:absolute; top:100%; left:50%; transform:translateX(-50%); border:8px solid transparent; border-top-color:#111;}
+    .has-tooltip:hover .tooltip, .has-tooltip:focus .tooltip, .has-tooltip:focus-within .tooltip{opacity:1; visibility:visible; transform:translateX(-50%) translateY(-2px);} 
+    .info-chip{border:1px solid #ddd; background:#fff; color:#111; padding:2px 8px; border-radius:999px; font-size:0.8rem;}
+
+    /* Highlighted dependency boxes and animated arrows */
+    .flow-map{background:#fff; border:1px solid #e5e5e5;}
+    .node{background:#f9f9f9; border:1px solid #ddd; border-radius:6px; padding:8px 12px; font-weight:700;}
+    .node.highlight{box-shadow:0 0 0 3px rgba(11,61,145,0.2), 0 0 0 6px rgba(11,61,145,0.1);}    
+    svg.flow svg{max-width:100%;}
+    .arrow{stroke:var(--royal-blue); stroke-width:2.5; fill:none; stroke-dasharray:8 8; animation:dash 3s linear infinite;}
+    @keyframes dash{to{stroke-dashoffset:-16;}}
+
+    @media (prefers-reduced-motion: reduce){
+      .arrow{animation:none;}
+    }
+
+    /* Legal collapsible */
+    .legal details{border:1px solid #e5e5e5; border-radius:6px; background:#fff;}
+
+    /* Footer */
+    footer{background:var(--charcoal); color:#fff; padding:24px 0;}
+    footer a{color:#fff;}
+
+    /* Chips & buttons */
+    .chip{display:inline-block; padding:4px 10px; border:1px solid #ccc; border-radius:999px; background:#fff;}
+    .btn{display:inline-flex; align-items:center; gap:8px; border:2px solid var(--charcoal); background:#fff; padding:8px 14px; border-radius:4px; cursor:pointer; font-weight:700;}
+    .btn.primary{background:var(--royal-blue); border-color:var(--royal-blue); color:#fff;}
+
+    /* Mode visibility */
+    [data-mode="k12"]{display:none;}
+    body.mode-k12 [data-mode="k12"]{display:initial;}
+    body.mode-k12 [data-mode="adult"]{display:none;}
+
+    /* Teacher notes */
+    .teacher{border-left:4px solid #aaa; padding-left:12px; font-size:0.95rem; color:#444; background:#fafafa;}
+
+    /* Skip link */
+    .skip-link{position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden;}
+    .skip-link:focus{position:static; width:auto; height:auto; padding:8px 12px; background:#000; color:#fff;}
+  </style>
+</head>
+<body class="mode-adult">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="hero">
+    <div class="container">
+      <div class="grid-12">
+        <div class="span-8">
+          <div class="brand" aria-label="Brand">
+            <div class="brand-mark" aria-hidden="true">TL</div>
+            <div>
+              <h1 class="mb-0">Tax Literacy Educational Simulator</h1>
+              <p class="mb-0">Swiss Modernism inspired. Minimal. Clear. Accessible.</p>
+            </div>
+          </div>
+        </div>
+        <div class="span-4 mode-toggle">
+          <div class="toggle" role="group" aria-label="Mode selection">
+            <button id="btn-k12" class="focus-ring" aria-pressed="false" aria-label="Switch to K-12 simplified mode">K-12</button>
+            <button id="btn-adult" class="focus-ring" aria-pressed="true" aria-label="Switch to adult education mode">Adult</button>
+          </div>
+        </div>
+        <div class="span-12">
+          <nav class="nav-chips" aria-label="Quick navigation">
+            <a href="#individual">Individual Forms</a>
+            <a href="#business">Business Forms</a>
+            <a href="#personas">Personas & Scenarios</a>
+            <a href="#flow">Information Flow</a>
+            <a href="#legal">Legal</a>
+          </nav>
+        </div>
+        <div class="span-12">
+          <p class="global-disclaimer" role="note"><strong>Global Disclaimer:</strong> “This platform is for educational purposes only and does not provide tax, legal, or accounting advice. Always consult your tax professional or attorney for specific advice regarding your situation.”</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="non-rep-banner" role="region" aria-label="Non-Representation Statement">
+    <div class="container">
+      <p class="mb-0"><strong>Non-Representation:</strong> “This platform does not prepare, file, transmit, or submit tax forms on your behalf. We do not act as tax preparers, enrolled agents, or tax return preparers under IRS Circular 230.”</p>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- Individual Forms -->
+    <section id="individual" class="alt" aria-labelledby="individual-title">
+      <div class="container">
+        <h2 id="individual-title" class="mb-l">Individual Forms</h2>
+        <div class="grid-12">
+          <!-- Form 1040 Module -->
+          <article class="module round pad-m elevate span-12" id="mod-1040" aria-labelledby="h-1040">
+            <header class="mb-m">
+              <div>
+                <h3 id="h-1040">Form 1040 — U.S. Individual Income Tax Return</h3>
+                <p class="muted mb-0" data-mode="adult">The primary summary form for individual federal income taxes. It consolidates key totals from supporting schedules.</p>
+                <p class="muted mb-0" data-mode="k12">The main form for a person’s taxes. It gathers big numbers from smaller pages.</p>
+              </div>
+              <span class="tag" aria-label="Fictional only">Fictional examples only</span>
+            </header>
+            <div class="pre-disclaimer mb-m" role="note">
+              <strong>Pre‑Simulation Disclaimer:</strong> “All examples shown are fictional and designed to explain how tax forms work. These scenarios use realistic‑but‑fictional income figures and should not be applied to your actual tax situation. No information you enter is collected, stored, or transmitted.”
+            </div>
+
+            <div class="grid-12 mb-m">
+              <div class="span-6">
+                <details class="disclosure mb-m">
+                  <summary>What this form is for</summary>
+                  <p data-mode="adult">Form 1040 reports your filing status, income categories, adjustments, credits, taxes, and payments to arrive at a final refund or amount due. It exists to provide a standardized summary to the IRS.</p>
+                  <p data-mode="k12">It’s a summary page that shows your money coming in, money owed, and money already paid.</p>
+                </details>
+                <details class="disclosure mb-m">
+                  <summary>What information belongs here</summary>
+                  <p data-mode="adult">Totals from schedules (for example, additional income from Schedule 1, credits from Schedule 3) plus withheld tax from W‑2s/1099s and estimated payments.</p>
+                  <p data-mode="k12">Big totals from other pages and taxes already taken from paychecks.</p>
+                </details>
+                <details class="disclosure mb-m">
+                  <summary>Where information comes from</summary>
+                  <p data-mode="adult">W‑2s, 1099s, K‑1s, and computations on Schedules 1–3, among others. The form aggregates, it does not compute each detail here.</p>
+                  <p data-mode="k12">From pay stubs and simple extra‑income notes that feed into this page.</p>
+                </details>
+                <details class="disclosure mb-m">
+                  <summary>How values conceptually flow</summary>
+                  <p data-mode="adult">Income and adjustments → Adjusted Gross Income (AGI) <span class="has-tooltip" tabindex="0"><span class="info-chip">AGI</span><span id="tt-agi" class="tooltip" role="tooltip">Adjusted Gross Income: income after allowed adjustments, used to determine eligibility limits and phase‑outs.</span></span> → deductions and credits → tax → payments/withholding → refund or amount due.</p>
+                  <p data-mode="k12">Money in → allowed changes → smaller number (AGI) → credits and taxes → compare to what you already paid.</p>
+                </details>
+                <details class="disclosure mb-m">
+                  <summary>Common misconceptions</summary>
+                  <ul class="mb-0">
+                    <li data-mode="adult">Refunds are not “free money”; they reflect over‑withholding.</li>
+                    <li data-mode="adult">AGI is not taxable income; deductions further reduce it.</li>
+                    <li data-mode="k12">A refund doesn’t mean you “made” money; it means you paid too much earlier.</li>
+                  </ul>
+                </details>
+              </div>
+              <div class="span-6">
+                <div class="box round pad-m">
+                  <h4 class="mb-s">Click‑to‑Learn: Header Sections</h4>
+                  <p class="mb-s">Select a section to reveal focused guidance.</p>
+                  <div class="grid-12">
+                    <button class="btn mb-s span-6 learn" data-target="#p-1040-filing">Filing Status</button>
+                    <button class="btn mb-s span-6 learn" data-target="#p-1040-income">Income</button>
+                    <button class="btn mb-s span-6 learn" data-target="#p-1040-credits">Credits</button>
+                    <button class="btn mb-s span-6 learn" data-target="#p-1040-payments">Payments</button>
+                  </div>
+                  <div id="p-1040-filing" class="panel pad-s round box mb-s" hidden>
+                    <strong>Filing Status.</strong> <span data-mode="adult">Determines standard deduction and certain credit thresholds.</span> <span data-mode="k12">Tells the IRS your household type.</span>
+                  </div>
+                  <div id="p-1040-income" class="panel pad-s round box mb-s" hidden>
+                    <strong>Income.</strong> <span data-mode="adult">Wages, interest, dividends, business, and other categories summarized from schedules.</span> <span data-mode="k12">Money you earned from jobs and other places.</span>
+                  </div>
+                  <div id="p-1040-credits" class="panel pad-s round box mb-s" hidden>
+                    <strong>Credits.</strong> <span data-mode="adult">Reduce tax dollar‑for‑dollar; recorded on Schedule 3 before reaching Form 1040.</span> <span data-mode="k12">Helps lower your tax.</span>
+                  </div>
+                  <div id="p-1040-payments" class="panel pad-s round box" hidden>
+                    <strong>Payments.</strong> <span data-mode="adult">Withholding from W‑2/1099 and estimated payments; compared against tax to find refund/amount due.</span> <span data-mode="k12">What you already paid during the year.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Schedule 1 -->
+          <article class="module round pad-m elevate span-12" id="mod-s1" aria-labelledby="h-s1">
+            <header class="mb-m">
+              <div>
+                <h3 id="h-s1">Schedule 1 — Additional Income and Adjustments</h3>
+                <p class="muted mb-0" data-mode="adult">Captures income types not listed on the main 1040 and adjustments that reduce AGI.</p>
+                <p class="muted mb-0" data-mode="k12">Extra kinds of money and allowed subtractions before the big total.</p>
+              </div>
+              <span class="tag">Fictional examples only</span>
+            </header>
+            <div class="pre-disclaimer mb-m" role="note"><strong>Pre‑Simulation Disclaimer:</strong> “All examples shown are fictional and designed to explain how tax forms work. These scenarios use realistic‑but‑fictional income figures and should not be applied to your actual tax situation. No information you enter is collected, stored, or transmitted.”</div>
+            <div class="grid-12">
+              <div class="span-6">
+                <details class="disclosure mb-m"><summary>Purpose</summary><p data-mode="adult">Provides a place for items such as business income (to Schedule C), rental income, unemployment, and adjustments like educator expenses or student loan interest.</p><p data-mode="k12">Lists special income and certain allowed subtractions.</p></details>
+                <details class="disclosure mb-m"><summary>Flows</summary><p>Totals move to Form 1040 lines for income and AGI calculations.</p></details>
+                <details class="disclosure mb-m"><summary>Misconceptions</summary><p>Adjustments are not the same as credits; they reduce AGI before tax is computed.</p></details>
+              </div>
+              <div class="span-6">
+                <div class="box round pad-m">
+                  <h4 class="mb-s">Tooltip examples</h4>
+                  <p class="mb-0">Hover or focus: 
+                    <span class="has-tooltip" tabindex="0"><span class="info-chip">Adjustment</span><span class="tooltip" role="tooltip">An eligible subtraction from income that lowers AGI before tax is figured.</span></span>
+                    and 
+                    <span class="has-tooltip" tabindex="0"><span class="info-chip">Unemployment</span><span class="tooltip" role="tooltip">Payments received when out of work; often reported on a 1099‑G.</span></span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Schedule 2 -->
+          <article class="module round pad-m elevate span-12" id="mod-s2" aria-labelledby="h-s2">
+            <header class="mb-m">
+              <div>
+                <h3 id="h-s2">Schedule 2 — Additional Taxes</h3>
+                <p class="muted mb-0" data-mode="adult">Summarizes additional taxes like self‑employment tax or alternative minimum tax.</p>
+                <p class="muted mb-0" data-mode="k12">Collects extra kinds of taxes.</p>
+              </div>
+              <span class="tag">Fictional examples only</span>
+            </header>
+            <div class="pre-disclaimer mb-m" role="note"><strong>Pre‑Simulation Disclaimer:</strong> “All examples shown are fictional and designed to explain how tax forms work. These scenarios use realistic‑but‑fictional income figures and should not be applied to your actual tax situation. No information you enter is collected, stored, or transmitted.”</div>
+            <details class="disclosure mb-m"><summary>Purpose and flow</summary><p>Totals from here increase the tax on Form 1040. For example, self‑employment tax from Schedule SE rolls into this schedule before reaching the 1040.</p></details>
+            <details class="disclosure mb-m"><summary>Common confusion</summary><p>“Additional tax” doesn’t imply a penalty; often it’s a required computation for certain income types.</p></details>
+          </article>
+
+          <!-- Schedule 3 -->
+          <article class="module round pad-m elevate span-12" id="mod-s3" aria-labelledby="h-s3">
+            <header class="mb-m">
+              <div>
+                <h3 id="h-s3">Schedule 3 — Additional Credits and Payments</h3>
+                <p class="muted mb-0" data-mode="adult">Gathers nonrefundable and refundable credits and certain payments for transfer to Form 1040.</p>
+                <p class="muted mb-0" data-mode="k12">Brings together credits that lower tax or increase refund.</p>
+              </div>
+              <span class="tag">Fictional examples only</span>
+            </header>
+            <div class="pre-disclaimer mb-m" role="note"><strong>Pre‑Simulation Disclaimer:</strong> “All examples shown are fictional and designed to explain how tax forms work. These scenarios use realistic‑but‑fictional income figures and should not be applied to your actual tax situation. No information you enter is collected, stored, or transmitted.”</div>
+            <details class="disclosure mb-m"><summary>Why it exists</summary><p>To centralize credits and payments so Form 1040 shows summarized amounts rather than line‑by‑line detail.</p></details>
+            <details class="disclosure mb-m"><summary>Flow</summary><p>Credits here reduce tax calculated on Form 1040; refundable credits can increase a refund.</p></details>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Business Forms -->
+    <section id="business" aria-labelledby="business-title">
+      <div class="container">
+        <h2 id="business-title" class="mb-l">Business Forms</h2>
+        <div class="grid-12">
+          <!-- Schedule C -->
+          <article class="module round pad-m elevate span-12" id="mod-sc" aria-labelledby="h-sc">
+            <header class="mb-m">
+              <div>
+                <h3 id="h-sc">Schedule C — Profit or Loss from Business</h3>
+                <p class="muted mb-0" data-mode="adult">Reports income and expenses for sole proprietors; result flows to Schedule 1 then Form 1040.</p>
+                <p class="muted mb-0" data-mode="k12">Shows money a small business earns and spends; the result goes to the main form.</p>
+              </div><span class="tag">Fictional examples only</span>
+            </header>
+            <div class="pre-disclaimer mb-m" role="note"><strong>Pre‑Simulation Disclaimer:</strong> “All examples shown are fictional and designed to explain how tax forms work. These scenarios use realistic‑but‑fictional income figures and should not be applied to your actual tax situation. No information you enter is collected, stored, or transmitted.”</div>
+            <div class="grid-12">
+              <div class="span-6">
+                <details class="disclosure mb-m"><summary>What belongs here</summary><p>Gross receipts, returns/allowances, cost of goods sold, and ordinary/necessary expenses like supplies and advertising.</p></details>
+                <details class="disclosure mb-m"><summary>Flow</summary><p>Net profit or loss moves to Schedule 1 (Additional Income) before reaching Form 1040.</p></details>
+                <details class="disclosure mb-m"><summary>Misconceptions</summary><p>Personal expenses aren’t deductible; documentation matters.</p></details>
+              </div>
+              <div class="span-6">
+                <div class="box round pad-m">
+                  <h4 class="mb-s">Click‑to‑Learn: Expense Categories</h4>
+                  <div class="grid-12">
+                    <button class="btn learn mb-s span-6" data-target="#p-sc-supplies">Supplies</button>
+                    <button class="btn learn mb-s span-6" data-target="#p-sc-ads">Advertising</button>
+                  </div>
+                  <div id="p-sc-supplies" class="panel pad-s round box mb-s" hidden>
+                    <strong>Supplies.</strong> Items used in operations, not capital assets.
+                  </div>
+                  <div id="p-sc-ads" class="panel pad-s round box" hidden>
+                    <strong>Advertising.</strong> Costs to promote products/services; excludes personal promotion unrelated to business.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Form 1120 -->
+          <article class="module round pad-m elevate span-12" id="mod-1120" aria-labelledby="h-1120">
+            <header class="mb-m"><div><h3 id="h-1120">Form 1120 — U.S. Corporation Income Tax Return</h3><p class="muted mb-0" data-mode="adult">For C corporations; the company pays its own income tax.</p><p class="muted mb-0" data-mode="k12">A regular corporation’s tax form; the company pays tax itself.</p></div><span class="tag">Fictional examples only</span></header>
+            <div class="pre-disclaimer mb-m" role="note"><strong>Pre‑Simulation Disclaimer:</strong> “All examples shown are fictional and designed to explain how tax forms work. These scenarios use realistic‑but‑fictional income figures and should not be applied to your actual tax situation. No information you enter is collected, stored, or transmitted.”</div>
+            <details class="disclosure mb-m"><summary>Structure & flow</summary><p>Income − deductions = corporate taxable income. Tax is computed at corporate rates and paid by the corporation, not the shareholders.</p></details>
+            <details class="disclosure mb-m"><summary>Common misconceptions</summary><p>Shareholder dividends are not business expenses; they are distributions of after‑tax profits.</p></details>
+          </article>
+
+          <!-- Form 1120-S -->
+          <article class="module round pad-m elevate span-12" id="mod-1120s" aria-labelledby="h-1120s">
+            <header class="mb-m"><div><h3 id="h-1120s">Form 1120‑S — U.S. Income Tax Return for an S Corporation</h3><p class="muted mb-0" data-mode="adult">Pass‑through entity: income generally flows to shareholders via Schedule K‑1 and onto their individual returns.</p><p class="muted mb-0" data-mode="k12">S‑corp usually passes its results to the owners’ own taxes.</p></div><span class="tag">Fictional examples only</span></header>
+            <div class="pre-disclaimer mb-m" role="note"><strong>Pre‑Simulation Disclaimer:</strong> “All examples shown are fictional and designed to explain how tax forms work. These scenarios use realistic‑but‑fictional income figures and should not be applied to your actual tax situation. No information you enter is collected, stored, or transmitted.”</div>
+            <details class="disclosure mb-m"><summary>Why it exists</summary><p>To report the S‑corporation’s results and allocate them to shareholders. The entity typically doesn’t pay federal income tax itself.</p></details>
+            <details class="disclosure mb-m"><summary>Flow</summary><p>Shareholders receive a K‑1; those amounts feed their Form 1040 (often Schedule 1 and Schedule E).</p></details>
+          </article>
+
+          <!-- Form 1065 -->
+          <article class="module round pad-m elevate span-12" id="mod-1065" aria-labelledby="h-1065">
+            <header class="mb-m"><div><h3 id="h-1065">Form 1065 — U.S. Return of Partnership Income</h3><p class="muted mb-0" data-mode="adult">Partnerships are pass‑through entities; income and deductions are allocated to partners via Schedule K‑1.</p><p class="muted mb-0" data-mode="k12">A partnership’s results are split up and sent to the partners.</p></div><span class="tag">Fictional examples only</span></header>
+            <div class="pre-disclaimer mb-m" role="note"><strong>Pre‑Simulation Disclaimer:</strong> “All examples shown are fictional and designed to explain how tax forms work. These scenarios use realistic‑but‑fictional income figures and should not be applied to your actual tax situation. No information you enter is collected, stored, or transmitted.”</div>
+            <details class="disclosure mb-m"><summary>Purpose</summary><p>Shows the partnership’s business activity and allocations; the entity itself usually does not pay federal income tax.</p></details>
+            <details class="disclosure mb-m"><summary>Flow</summary><p>K‑1 amounts flow to each partner’s return (often Schedule E and then Form 1040).</p></details>
+          </article>
+
+          <!-- Form 941 -->
+          <article class="module round pad-m elevate span-12" id="mod-941" aria-labelledby="h-941">
+            <header class="mb-m"><div><h3 id="h-941">Form 941 — Employer’s Quarterly Federal Tax Return</h3><p class="muted mb-0" data-mode="adult">Reports wages paid and payroll taxes withheld and owed quarterly.</p><p class="muted mb-0" data-mode="k12">Shows worker pay and paycheck taxes every three months.</p></div><span class="tag">Fictional examples only</span></header>
+            <div class="pre-disclaimer mb-m" role="note"><strong>Pre‑Simulation Disclaimer:</strong> “All examples shown are fictional and designed to explain how tax forms work. These scenarios use realistic‑but‑fictional income figures and should not be applied to your actual tax situation. No information you enter is collected, stored, or transmitted.”</div>
+            <details class="disclosure mb-m"><summary>What belongs here</summary><p>Total wages, federal income tax withheld, Social Security and Medicare amounts, and any adjustments.</p></details>
+            <details class="disclosure mb-m"><summary>Flow</summary><p>Connects payroll records to deposits and annual reconciliation (e.g., Form W‑2/W‑3 filing).</p></details>
+          </article>
+
+          <!-- W-9 / 1099 overview -->
+          <article class="module round pad-m elevate span-12" id="mod-w9-1099" aria-labelledby="h-w9-1099">
+            <header class="mb-m"><div><h3 id="h-w9-1099">W‑9 / 1099 — Information Request & Reporting Overview</h3><p class="muted mb-0" data-mode="adult">W‑9 collects payee information; 1099 series reports certain payments to non‑employees.</p><p class="muted mb-0" data-mode="k12">A W‑9 asks for basic info; a 1099 tells how much was paid to someone who isn’t an employee.</p></div><span class="tag">Fictional examples only</span></header>
+            <div class="pre-disclaimer mb-m" role="note"><strong>Pre‑Simulation Disclaimer:</strong> “All examples shown are fictional and designed to explain how tax forms work. These scenarios use realistic‑but‑fictional income figures and should not be applied to your actual tax situation. No information you enter is collected, stored, or transmitted.”</div>
+            <details class="disclosure mb-m"><summary>Purpose</summary><p>To enable accurate information reporting and taxpayer matching. 1099s inform the IRS and recipients of amounts paid for certain activities.</p></details>
+            <details class="disclosure mb-m"><summary>Misconceptions</summary><p>Receiving a 1099 doesn’t automatically mean extra tax beyond what’s due; it reflects income that must be reported.</p></details>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Personas & Scenarios -->
+    <section id="personas" class="alt" aria-labelledby="personas-title">
+      <div class="container">
+        <h2 id="personas-title" class="mb-l">Fictional Personas & Scenario‑Based Learning</h2>
+        <p class="mb-m">All personas and numbers below are <strong>clearly fictional</strong> and created solely for instruction. No personal data is requested or stored.</p>
+        <div class="grid-12">
+          <div class="span-6">
+            <div class="box round pad-m elevate mb-m">
+              <h4 class="mb-s">Alex — First‑Job Earner (Fictional)</h4>
+              <ul class="mb-0">
+                <li data-mode="adult">W‑2 wages: $28,500 (fictional)</li>
+                <li data-mode="adult">Student loan interest paid: $420 (fictional)</li>
+                <li data-mode="k12">Job pay: $28,500 (made‑up)</li>
+                <li data-mode="k12">School loan interest: $420 (made‑up)</li>
+              </ul>
+              <details class="disclosure mt-s mb-0"><summary>Learning flow</summary><p>W‑2 amounts → Form 1040 income section; possible adjustment on Schedule 1 for loan interest (subject to limits), then totals roll back to 1040.</p></details>
+              <div class="teacher mt-s"><strong>Teacher note:</strong> Emphasize paycheck withholding vs. final tax.
+              </div>
+            </div>
+          </div>
+          <div class="span-6">
+            <div class="box round pad-m elevate mb-m">
+              <h4 class="mb-s">Priya — Side‑Gig Designer (Fictional)</h4>
+              <ul class="mb-0">
+                <li>1099‑NEC income: $9,800 (fictional)</li>
+                <li>Supplies: $760 (fictional)</li>
+              </ul>
+              <details class="disclosure mt-s mb-0"><summary>Learning flow</summary><p>Income/expenses → Schedule C → net result → Schedule 1 → Form 1040; potential self‑employment tax → Schedule SE → Schedule 2 → Form 1040.</p></details>
+              <div class="teacher mt-s"><strong>Teacher note:</strong> Clarify difference between employee (W‑2) and contractor (1099).
+              </div>
+            </div>
+          </div>
+          <div class="span-6">
+            <div class="box round pad-m elevate mb-m">
+              <h4 class="mb-s">Luis & Mara — Partners in a Café (Fictional)</h4>
+              <ul class="mb-0">
+                <li>Partnership net income: $62,000 (fictional) split via K‑1</li>
+                <li>Quarterly payroll filings on Form 941 (fictional context)</li>
+              </ul>
+              <details class="disclosure mt-s mb-0"><summary>Learning flow</summary><p>Partnership → Form 1065 → K‑1s → each partner’s Form 1040 (often Schedule E). Payroll cycles link to 941 filings, separate from income tax.</p></details>
+              <div class="teacher mt-s"><strong>Teacher note:</strong> Use to illustrate pass‑through taxation.
+              </div>
+            </div>
+          </div>
+          <div class="span-6">
+            <div class="box round pad-m elevate mb-m">
+              <h4 class="mb-s">Chen Corp — C‑Corporation (Fictional)</h4>
+              <ul class="mb-0">
+                <li>Gross receipts: $1.2M (fictional)</li>
+                <li>Corporate tax paid at entity level (conceptual only)</li>
+              </ul>
+              <details class="disclosure mt-s mb-0"><summary>Learning flow</summary><p>Revenue and deductions → Form 1120; shareholders may receive dividends (not a deduction to the corporation).</p></details>
+              <div class="teacher mt-s"><strong>Teacher note:</strong> Compare corporate vs. pass‑through mechanics.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Information Flow Map with animated arrows & highlights -->
+    <section id="flow" aria-labelledby="flow-title">
+      <div class="container">
+        <h2 id="flow-title" class="mb-m">Information Flow Between Forms</h2>
+        <p class="mb-l">Hover or focus on a node to highlight its connections. Arrows animate to illustrate direction. This is a conceptual diagram; no real calculations occur.</p>
+        <div class="grid-12">
+          <div class="span-12 flow-map round pad-m elevate">
+            <div class="grid-12 mb-m">
+              <div class="span-3"><div class="node pad-s center" tabindex="0" data-node="s1">Schedule 1</div></div>
+              <div class="span-3"><div class="node pad-s center" tabindex="0" data-node="s2">Schedule 2</div></div>
+              <div class="span-3"><div class="node pad-s center" tabindex="0" data-node="s3">Schedule 3</div></div>
+              <div class="span-3"><div class="node pad-s center" tabindex="0" data-node="1040">Form 1040</div></div>
+            </div>
+            <svg class="flow" viewBox="0 0 800 200" role="img" aria-label="Animated arrows showing flow from schedules to Form 1040">
+              <defs>
+                <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                  <polygon points="0 0, 6 3, 0 6" fill="var(--royal-blue)"></polygon>
+                </marker>
+              </defs>
+              <!-- S1 to 1040 -->
+              <path id="a1" class="arrow" d="M 120 80 C 220 80, 460 80, 560 80" marker-end="url(#arrowhead)" />
+              <!-- S2 to 1040 -->
+              <path id="a2" class="arrow" d="M 320 110 C 380 110, 520 110, 560 110" marker-end="url(#arrowhead)" />
+              <!-- S3 to 1040 -->
+              <path id="a3" class="arrow" d="M 520 140 C 540 140, 560 140, 560 140" marker-end="url(#arrowhead)" />
+            </svg>
+            <div class="grid-12 mt-m">
+              <div class="span-12">
+                <p class="mb-0"><em class="muted">Tip:</em> Select “Schedule 1/2/3” nodes to emphasize their conceptual contribution to Form 1040.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Legal Information -->
+    <section id="legal" class="alt legal" aria-labelledby="legal-title">
+      <div class="container">
+        <h2 id="legal-title" class="mb-m">Legal Information</h2>
+        <details class="disclosure mb-m">
+          <summary>Data & Privacy</summary>
+          <p>This platform has no backend, does not store entries, and does not transmit data. Interactions are local to your browser session.</p>
+        </details>
+        <details class="disclosure">
+          <summary>Circular 230 Safe Harbor</summary>
+          <p>“Tax-related information provided here is general in nature and may not apply to individual situations. This content is not intended or written to be used, and cannot be used, for the purpose of avoiding penalties under the Internal Revenue Code.”</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer role="contentinfo">
+    <div class="container">
+      <div class="grid-12">
+        <div class="span-12">
+          <p class="mb-s"><strong>Global Disclaimer:</strong> “This platform is for educational purposes only and does not provide tax, legal, or accounting advice. Always consult your tax professional or attorney for specific advice regarding your situation.”</p>
+          <p class="mb-0"><small>Design: Swiss Modernism aesthetic. Colors: royal blue, white, light gray, charcoal. Typography: Helvetica/Univers fallbacks.</small></p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Accessibility/utilities for the simulator
+    (function(){
+      const body = document.body;
+      const btnK12 = document.getElementById('btn-k12');
+      const btnAdult = document.getElementById('btn-adult');
+
+      function setMode(mode){
+        if(mode === 'k12'){
+          body.classList.remove('mode-adult');
+          body.classList.add('mode-k12');
+          btnK12.setAttribute('aria-pressed','true');
+          btnAdult.setAttribute('aria-pressed','false');
+        } else {
+          body.classList.remove('mode-k12');
+          body.classList.add('mode-adult');
+          btnK12.setAttribute('aria-pressed','false');
+          btnAdult.setAttribute('aria-pressed','true');
+        }
+      }
+      btnK12.addEventListener('click',()=>setMode('k12'));
+      btnAdult.addEventListener('click',()=>setMode('adult'));
+
+      // Click-to-learn panels
+      document.querySelectorAll('.learn').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const target = document.querySelector(btn.dataset.target);
+          if(!target) return;
+          const isHidden = target.hasAttribute('hidden');
+          document.querySelectorAll('.panel').forEach(p=>p.setAttribute('hidden',''));
+          if(isHidden) target.removeAttribute('hidden');
+        });
+      });
+
+      // Flow map highlighting
+      const nodes = document.querySelectorAll('[data-node]');
+      nodes.forEach(n=>{
+        const id = n.getAttribute('data-node');
+        n.addEventListener('mouseenter', ()=> highlight(id, true));
+        n.addEventListener('mouseleave', ()=> highlight(id, false));
+        n.addEventListener('focus', ()=> highlight(id, true));
+        n.addEventListener('blur', ()=> highlight(id, false));
+      });
+      function highlight(id, on){
+        nodes.forEach(x=>x.classList.toggle('highlight', on && x.getAttribute('data-node')===id));
+        // Simple arrow emphasis
+        ['a1','a2','a3'].forEach(aid=>{
+          const el = document.getElementById(aid);
+          if(!el) return;
+          if(on && ((id==='s1' && aid==='a1') || (id==='s2' && aid==='a2') || (id==='s3' && aid==='a3') || (id==='1040'))){
+            el.style.stroke = '#ff006e';
+            el.style.strokeWidth = '3.5';
+            el.style.filter = 'drop-shadow(0 0 4px rgba(255,0,110,0.4))';
+          } else {
+            el.style.stroke = getComputedStyle(document.documentElement).getPropertyValue('--royal-blue');
+            el.style.strokeWidth = '2.5';
+            el.style.filter = 'none';
+          }
+        });
+      }
+
+      // Enable keyboard toggle for tooltip buttons if any are buttons
+      document.querySelectorAll('.has-tooltip').forEach(el=>{
+        el.addEventListener('keydown',(e)=>{
+          if(e.key==='Escape') el.blur();
+        });
+      });
+
+      // Ensure no form submission or persistence occurs
+      document.querySelectorAll('form').forEach(f=>{
+        f.addEventListener('submit',(e)=>{ e.preventDefault(); });
+      });
+    })();
+  </script>
+</body>
+</html>
